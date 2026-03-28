@@ -99,8 +99,8 @@ async def validate_pet_image(
     predicted = str(predicted_raw).strip().lower()
     confidence = float(result["confidence"])
 
-    STRONG_THRESHOLD = 0.30
-    SOFT_THRESHOLD = 0.20
+    STRONG_THRESHOLD = 0.20
+    SOFT_THRESHOLD = 0.10
 
     matches = predicted == expected_type
 
