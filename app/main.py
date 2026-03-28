@@ -1,16 +1,25 @@
 from io import BytesIO
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 import torch
-from torchvision.models import vgg16, VGG16_Weights
+from torchvision.models import mobilenet_v2, MobileNet_V2_Weights
 
 app = FastAPI(title="Pet Image Validator")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-weights = VGG16_Weights.DEFAULT
-model = vgg16(weights=weights)
+weights = MobileNet_V2_Weights.DEFAULT
+model = mobilenet_v2(weights=weights)
 model.eval()
 model.to(device)
 
@@ -90,7 +99,6 @@ async def validate_pet_image(
     predicted = str(predicted_raw).strip().lower()
     confidence = float(result["confidence"])
 
-    # Umbrales más flexibles para fotos reales de celular
     STRONG_THRESHOLD = 0.30
     SOFT_THRESHOLD = 0.20
 
